@@ -1,0 +1,38 @@
+.venv
+
+# Training outputs
+runs/*
+!runs/tilapia_detection2/
+runs/tilapia_detection2/*
+!runs/tilapia_detection2/weights/
+runs/tilapia_detection2/weights/*
+!runs/tilapia_detection2/weights/best.pt
+
+# Dataset images
+dataset/*/images/
+dataset/*/labels/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
