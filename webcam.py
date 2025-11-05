@@ -9,7 +9,7 @@ from ultralytics.models.yolo import YOLO
 
 logging.getLogger('ultralytics').setLevel(logging.WARNING)
 os.environ['YOLO_VERBOSE'] = 'False'
-cv2.setLogLevel(0)  # or cv2.setLogLevel(cv2.LOG_LEVEL_ERROR)
+cv2.setLogLevel(0)
 
 Q_KEY = ord("q")
 
@@ -18,8 +18,9 @@ ARDUINO_PORT = "/dev/cu.usbserial-RCBB_3HSQLV"  # Change this to your Arduino's 
 BAUD_RATE = 9600
 
 # Timing thresholds
-OPEN_THRESHOLD = 2.0   # seconds - detect fish for 2s before opening
-CLOSE_THRESHOLD = 5.0  # seconds - no fish for 5s before closing
+OPEN_THRESHOLD = 2.0      # seconds - detect fish for 2s before opening
+CLOSE_THRESHOLD = 5.0     # seconds - no fish for 5s before closing
+DISAPPEAR_THRESHOLD = 1.0 # seconds - fish must be gone for 1s to count as "disappeared"
 
 # Load your trained model
 model = YOLO("runs/tilapia_detection2/weights/best.pt")
@@ -45,6 +46,7 @@ gate_open = False
 fish_detected = False
 last_detection_time = None
 last_no_detection_time = None
+first_no_detection_time = None  # Track when we first stopped seeing fish
 
 run = True
 
@@ -81,16 +83,23 @@ while run:
                     print(f"Arduino: {response}")
                 gate_open = True
             
-            # Reset the "no detection" timer
+            # Reset the "no detection" timers since we see fish again
             last_no_detection_time = None
+            first_no_detection_time = None
         
         else:
-            # No fish detected
+            # No fish detected in this frame
             if fish_detected:
-                # First frame without fish after having fish
-                fish_detected = False
-                last_no_detection_time = current_time
-                print("👻 Tilápia disappeared")
+                # Start tracking the disappearance
+                if first_no_detection_time is None:
+                    first_no_detection_time = current_time
+                
+                # Only mark as "disappeared" after threshold
+                if (current_time - first_no_detection_time) >= DISAPPEAR_THRESHOLD:
+                    fish_detected = False
+                    last_no_detection_time = current_time
+                    first_no_detection_time = None
+                    print("👻 Tilápia disappeared")
             
             # Check if we should close the gate
             if gate_open and last_no_detection_time and \
