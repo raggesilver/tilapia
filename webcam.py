@@ -26,7 +26,7 @@ DISAPPEAR_THRESHOLD = 1.0 # seconds - fish must be gone for 1s to count as "disa
 model = YOLO("runs/tilapia_detection2/weights/best.pt")
 
 # Open webcam
-cap = cv2.VideoCapture(2)
+cap = cv2.VideoCapture(1)
 
 # Connect to Arduino
 try:
